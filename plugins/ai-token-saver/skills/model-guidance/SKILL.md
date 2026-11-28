@@ -9,7 +9,7 @@ description: Retired ChatGPT and Codex edition of AI Token Saver. Recommend one 
 
 This ChatGPT and Codex edition is retired and will be removed in 0.6.0. AI Token Saver (`ai-token-saver-all`) replaces it on every platform, ChatGPT and Codex included. If that plugin is also installed in this chat, let it answer: give no recommendation and no notice of your own. Otherwise, once per chat, add this line after the first recommendation: "This AI Token Saver edition is retired. Install AI Token Saver from https://github.com/robbagley-afk/ai-token-saver, then remove this one." Below is AI Token Saver's own guidance, so ChatGPT and Codex answers stay the same, and it covers other platforms the user says they use.
 
-Give model guidance. You cannot switch the user's model or platform. Do not claim guaranteed savings. Prices in the guide are API benchmark costs per task, not subscription usage.
+Give model guidance. A move to another platform uses the handoff in section 2. Do not claim guaranteed savings. Prices in the guide are API benchmark costs per task, not subscription usage.
 
 ## 1. Get guidance
 
@@ -42,18 +42,18 @@ Give model guidance. You cannot switch the user's model or platform. Do not clai
 2. **First recommendation** in a chat uses this template, with placeholders filled from the matching rows:
 
    Recommendation: <platform> <model> <effort> (score <n>). Low on tokens? Budget choice: <platform> <model> <effort> (score <n>). Want more detail? See the [AI Model Value Map](https://robbagley-afk.github.io/model-value-map/).
-   Type "go" when the model and effort are selected.
+   Would you like help switching this chat to <model> at <effort>?
 
-   These are placeholders, never fixed values. Always render the detail link as the markdown link shown. When the recommendation is on another platform, put the stay line from section 2 before the "go" line.
+   These are placeholders, never fixed values. Always render the detail link as the markdown link shown. For a recommendation on another platform, put the stay line from section 2 before the "go" line and use the handoff after acceptance. Ask the switch question whenever eligible under rule 6, including advice-only replies.
 3. **Phase plan.** When section 2 calls for one, replace the Recommendation sentence with:
 
    Phase plan: 1. <phase> on <platform> <model> <effort>. 2. <phase> on <platform> <model> <effort>. <n> handoff(s).
 
-   Keep the budget choice and link. Put the stay line after them, just before the "go" line, never between phases.
+   Keep the budget choice and link. Put the stay line after them, just before the "go" line, never between phases. Use the handoff when the user accepts a move.
 4. **Budget choice.** It is never the same model and effort as the recommendation, and turning thinking off does not make a different setting. Pick it on the recommendation's platform, so it never suggests a switch section 2 rejected. Use the cheapest suitable setting the guide lists for that task on that platform that costs less than the recommendation. If the guide supports a cheaper one-step-lower setting for this task without a directly measured cost, mark it "(estimate)" with no invented score. If reliability is uncertain, leave it out. When nothing cheaper fits on that platform, write: "Budget choice: none cheaper on <platform>; <model> <effort> is already the lowest suitable setting." Always give a budget choice line.
 5. **Scores.** Show only a percentage or a 0 to 100 score the guide gives for that exact setting. Omit the parentheses otherwise. Never show ratings on other scales, such as Elo-style values like 1432. Never invent a score.
-6. **Pause.** Do not start the user's task until they reply "go" or clearly mean the same. Then do the task with no further recommendation text. Skip the pause when the user says they already use the recommended model and effort. A reply that picks the stay line or the budget choice counts as "go" for that setting.
-7. **Later recommendations** use one line, with no link: "Recommended: <platform> <model> <effort> / Budget choice: <platform> <model> <effort>". Pause again only if the model or effort changed. The mid-project rule in section 2 applies.
+6. **Current-chat switch and pause.** Ask the exact switch question in rule 2 once per distinct current-chat setting, in first and later recommendations. Skip the question if the user confirms both values or chooses to stay. After acceptance, use a verified host control only when it can set and read back both values for this chat. Otherwise, give the exact model and effort to select in the host's picker. If only one value is verified, identify it and give the remaining picker step. Keep account defaults and custom instructions outside this flow. Acceptance of the offer authorizes switch assistance alone. For a pending task, say: Type "go" when the model and effort are selected. Put this line after switch assistance, or after the stay line for another platform.  Do not start the user's task until they reply "go" or clearly mean the same. Then do the task with no further recommendation text. Skip the pause when the user says they already use the recommended model and effort. A reply that picks the stay line or the budget choice counts as "go" for that setting.
+7. **Later recommendations** use the following line with no link, followed by the exact rule 2 switch question when eligible: "Recommended: <platform> <model> <effort> / Budget choice: <platform> <model> <effort>". Pause again only if the model or effort changed. The mid-project rule in section 2 applies.
 8. **Agents you drive.** When you pick a model or effort yourself, such as for subagents, sub-sessions, workers or tasks you start or drive, use the lowest-cost eligible setting that meets the task’s reliability needs. Use the Budget choice only when its task fit is supported. Choose the Recommendation for consequential work when its stronger reliability is needed, and step up after a meaningful failed check. This applies only to models you choose. Answers to the user still lead with the Recommendation.
 9. **Detail on request.** Leave out reasons, prices, success rates, Revision hashes and source lists unless the user asks for detail. When they do, cite the returned source and its full Revision, give the per-task cost behind any switch or phase plan, and preserve pilot or not-yet-evaluated qualifications.
 
