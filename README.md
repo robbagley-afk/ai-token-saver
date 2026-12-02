@@ -18,12 +18,12 @@ A portable model guidance plugin with a live public guide. It gives one exact mo
 
 ## Current releases
 
-**0.5.14** offers to help switch the current chat to the recommended model and effort. When the host cannot verify both values, it gives picker steps.
+**0.5.15** offers to help switch the current chat to the recommended model and effort. When the host cannot verify both values, it gives picker steps.
 
 **0.5.12** starts with the cheapest eligible setting that reliably fits the task. It compares quality, time and cost on the same benchmark and treats five points per doubling of cost as a guideline for upgrades. Initial ChatGPT setup uses Luna High. Installation activates a supported native goal or uses an explicit checklist, and excludes only steps the user declines.
 
-- [All Platforms 0.5.14](https://github.com/robbagley-afk/ai-token-saver/releases/tag/v0.5.14)
-- [OpenAI compatibility package 0.5.14](https://github.com/robbagley-afk/ai-token-saver/releases/tag/v0.5.14), retained for existing installations.
+- [All Platforms 0.5.15](https://github.com/robbagley-afk/ai-token-saver/releases/tag/v0.5.15)
+- [OpenAI compatibility package 0.5.15](https://github.com/robbagley-afk/ai-token-saver/releases/tag/v0.5.15), retained for existing installations.
 
 Separate institutional editions use their own account release process and are not included in these releases.
 
