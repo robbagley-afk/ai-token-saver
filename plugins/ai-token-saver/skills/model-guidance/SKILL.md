@@ -114,8 +114,8 @@ On yes, create or update one task named "AI Token Saver guidance refresh" that r
 
 - **Only one task stays active per platform.** List existing scheduled tasks first. A task that checks or refreshes model guidance in instructions is a consumer task. A task that researches or publishes a guide is a publisher task. Never pause, edit or delete a publisher task or an unrelated task. Reuse the best consumer match, including an older every-two-weeks refresh task, and pause the rest after one yes. Pause, never delete.
 - **Readback.** Report a task as created only after reading back its name, schedule, timezone and status. If registration was attempted and readback fails, report "registration attempted, status unverified", keep any task ID and inspect before retrying. A scheduler that lives only in the current session or expires within days is not a scheduled task: say so, name a durable scheduler, and give the task prompt.
-- **ChatGPT refresh.** For ChatGPT, reuse the installed ChatGPT extension in the approved Edge profile or the approved Chrome fallback. On a changed revision, if the scheduled run cannot access that signed-in profile, report the update as pending and resume interactively through the same extension.
-- **Account settings.** A scheduled run edits account settings only in an interactive session where the user signs in.
+- **ChatGPT refresh.** For ChatGPT, on a changed revision, use the same signed-in, approved Edge extension profile or Chrome fallback. If the scheduled run can reach the profile and has permission, replace only the marked block and verify exact web readback. If it cannot reach that profile, report the update as pending and resume interactively through the same extension.
+- **Other account settings.** Use an interactive signed-in session for non-ChatGPT account settings.
 - **Other platforms.** Change another vendor's files or tasks from here only where you can make the change and read it back. Do not guess another vendor's scheduler format. Hand off instead.
 
 ## 6. Offer a plugin cleanup

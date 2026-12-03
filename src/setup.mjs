@@ -63,6 +63,6 @@ For unfinished platforms, hand off to the next app. Copy this prompt, update "Pl
 `:''}
 Report one line per platform: instructions UPDATED, PASTE NEEDED or SKIPPED, and task CREATED, REUSED, PROMPT ONLY or SKIPPED, with the schedule you saved and any tasks you paused.
 
-Rules: only one active consumer task per platform. A scheduled run edits account settings only in an interactive session where I sign in. Do not install anything else. If a step fails, show the error and stop that platform.`;
+Rules: only one active consumer task per platform. For other account settings, use an interactive signed-in session. Do not install anything else. If a step fails, show the error and stop that platform.`;
  return {platforms:order,order,runner,task_name:TASK_NAME,schedule:'Every two weeks, Tuesday at 1:00 PM local time',prompt};
 }
