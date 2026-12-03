@@ -79,3 +79,24 @@ test('terra_guidance reaches OpenAI and all requests only when valid', async()=>
  assert.equal((await mk({terra_guidance:{heading:'x'}}).getGuidance('codex')).terra_guidance,undefined);
  assert.equal((await mk({}).getGuidance('codex')).terra_guidance,undefined);
 });
+
+test('per-task benchmark metadata reaches the tool and instruction snapshot', async () => {
+ const data=fixture();
+ const expected=[
+  ['People, messages, money, records','AA-Omniscience','1.1','benchmark'],
+  ['Agentic coding','Terminal-Bench','4.1','benchmark'],
+  ['Documents from supplied facts','GDPval-AA','2.1','legacy AA v4.3.2'],
+  ['Scripted relays and tool workflows','AutomationBench-AA',null,'AA v5.0.2 suite'],
+  ['Computer use and browser work','AutomationBench-AA',null,'proxy for browser use'],
+ ];
+ data.platforms.codex=expected.map(([task,name,version,basis])=>({task,pick:'Example low',benchmark:{name,version,basis,ignored:'does not pass'}}));
+ const service=createGuidanceService({sources:['https://example.org'],fetch:async()=>response(data)});
+ for(const [task,name,version,basis] of expected){
+  const result=await service.getGuidance('chatgpt',task);
+  assert.deepEqual(result.bullets[0].benchmark,{name,version,basis});
+ }
+ const snapshot=await service.instructionBlock('chatgpt','snapshot');
+ assert.match(snapshot.text,/AA-Omniscience 1\.1/);
+ assert.match(snapshot.text,/AutomationBench-AA \(version unreported\); proxy for browser use/);
+ assert.equal((await service.getGuidance('chatgpt',undefined,'r1','codex')).unchanged,true);
+});
