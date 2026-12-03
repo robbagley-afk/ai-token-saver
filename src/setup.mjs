@@ -1,20 +1,25 @@
 // Builds the one setup prompt a user pastes to install the instruction block and the refresh task on each platform.
 import {lesson} from './lessons.mjs';
-// Order is "most able to change the other platforms on the same computer" first: agents with a shell and desktop control, then chat-only apps.
-export const RUNNER_ORDER=Object.freeze(['claude','codex','antigravity','chatgpt','grok']);
+// Supported values only. Setup order comes from the caller.
+export const SETUP_PLATFORMS=Object.freeze(['claude','codex','antigravity','chatgpt','grok']);
 const NAMES={claude:'Claude',codex:'Codex',antigravity:'Gemini or Antigravity',chatgpt:'ChatGPT',grok:'Grok'};
 const SURFACES={
- claude:'claude.ai > Settings > General > instructions for Claude. Claude Code file ~/.claude/CLAUDE.md.',
+ claude:'claude.ai > Settings > Account > Instructions for Claude. Claude Code file ~/.claude/CLAUDE.md.',
  codex:'File ~/.codex/AGENTS.md (Windows %USERPROFILE%\\.codex\\AGENTS.md).',
  antigravity:'Gemini CLI or Antigravity file ~/.gemini/GEMINI.md, or the global rules file that client documents. Gemini app: Settings, saved info.',
  chatgpt:'Settings > Personalization > Custom instructions.',
  grok:'Settings, custom instructions.'
 };
+export const SETUP_PROTOCOL='ats-setup-v2';
 export const TASK_NAME='AI Token Saver guidance refresh';
-export function buildSetupPrompt({platforms,revision}){
- if(!Array.isArray(platforms)||!platforms.length||platforms.length>10||!platforms.every(p=>RUNNER_ORDER.includes(p)))throw Error('Unsupported platform list');
+export function buildSetupPrompt({platforms,revision,currentPlatform}){
+ if(!Array.isArray(platforms)||!platforms.length||platforms.length>10||!platforms.every(p=>SETUP_PLATFORMS.includes(p)))throw Error('Unsupported platform list');
  if(typeof revision!=='string'||!revision.trim()||revision.length>128)throw Error('Invalid Revision');
- const order=RUNNER_ORDER.filter(p=>platforms.includes(p)),runner=order[0],many=order.length>1;
+ if(currentPlatform!==undefined&&!SETUP_PLATFORMS.includes(currentPlatform))throw Error('Unsupported current platform');
+ const selected=[...new Set(platforms)];
+ const runner=selected.includes(currentPlatform)?currentPlatform:selected[0];
+ const order=[runner,...selected.filter(platform=>platform!==runner)];
+ const many=order.length>1;
  const prompt=`AI Token Saver setup.
 ## Installation goal
 
@@ -31,13 +36,13 @@ Done so far: none
 Baseline Revision: ${revision}
 Guidance server (read-only, no authentication): https://ai-token-saver.vercel.app/mcp
 
-Run this in ${NAMES[runner]}${many?', the preferred runner. Another listed app must finish its own platform and use the step 4 handoff':''}. If you are not a listed app, say so and stop.
+Start on ${NAMES[runner]}. Use only authorized controls. A host outside the selected scope makes no changes.
 
 Show each step's lesson once.
 ${lesson('model')}
 
 Step 1. Instructions for your own platform.
-${order.includes('chatgpt')?'ChatGPT first setup: ask the user to choose GPT-6.1 Terra or the newest Terra shown, at Low (Light in Work), then Ask for Approval > Approve for me where offered. When you have finished this step, type "go". Then ask permission before installing the official ChatGPT browser extension. Prefer installed Edge. On Mac without Edge, ask permission to download Edge from Microsoft before installing the extension. Ask to use installed Chrome only when Edge is unavailable. Reuse a connected extension. Guide the user to sign in themselves and verify the intended account. From the same browser profile use the extension to open chatgpt.com Settings > Personalization > Custom Instructions.':''}
+${order.includes('chatgpt')?'ChatGPT first setup: ask the user to choose GPT-6.1 Terra or the newest Terra shown, at Low (Light in Work), then Ask for Approval > Approve for me where offered. When you have finished this step, type "go". Then ask permission before installing the official ChatGPT browser extension. Prefer installed Edge. On Mac without Edge, ask permission to download Edge from Microsoft before installing the extension. Ask to use installed Chrome only when Edge is unavailable. Reuse connected Edge if it can open settings and verify the intended account and readback. Browser version alone never blocks setup. The user signs in. From the same browser profile use the extension to open chatgpt.com Settings > Personalization > Custom Instructions.':''}
 ${lesson('instructions')}
 ${lesson('context')}
 Call get_instruction_block twice for your platform, mode bootstrap and mode snapshot. The block is the bootstrap text, a blank line, then the snapshot text, wrapped in these exact markers. The bootstrap ends with a one task per chat rule. As you write it, show me its "Why:" line in plain words.
@@ -56,13 +61,13 @@ Task prompt: "${TASK_NAME} for PLATFORM. Read the verified installed Revision. C
 Replace PLATFORM before saving. Read the saved task back: name, schedule, timezone, status.
 ${many?`
 Step 3. The other platforms, from here.
-Repeat steps 1 and 2 only through supported, approved platform controls that you can read back.
+Work through selected platforms in order. Use supported, approved controls with readback.
 
 Step 4. Hand off what is left.
-For unfinished platforms, hand off to the next app. Copy this prompt, update "Platforms to set up" to Platforms still to do and "Done so far", and keep the Baseline Revision. Tell me where to paste it. When all are verified, report completion.
+Hand off only to the next unfinished selected app in the saved order. Carry the remaining list, completed work, pending steps, and Revision. Never hand off to an unselected app.
 `:''}
 Report one line per platform: instructions UPDATED, PASTE NEEDED or SKIPPED, and task CREATED, REUSED, PROMPT ONLY or SKIPPED, with the schedule you saved and any tasks you paused.
 
 Rules: only one active consumer task per platform. For other account settings, use an interactive signed-in session. Do not install anything else. If a step fails, show the error and stop that platform.`;
- return {platforms:order,order,runner,task_name:TASK_NAME,schedule:'Every two weeks, Tuesday at 1:00 PM local time',prompt};
+ return {setup_protocol:SETUP_PROTOCOL,platforms:order,order,runner,task_name:TASK_NAME,schedule:'Every two weeks, Tuesday at 1:00 PM local time',prompt};
 }

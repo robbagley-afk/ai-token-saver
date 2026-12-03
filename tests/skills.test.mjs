@@ -27,22 +27,22 @@ test('marketplaces list the multiplatform plugin first and Claude lists only it'
 test('homepage carries the one install prompt verbatim and no retired-edition prompt',async()=>{
  const page=await readFile('public/index.html','utf8'),prompt=(await readFile('install/all-platforms.md','utf8')).trimEnd();
  const pre=page.match(/<pre id="p-all">([\s\S]*?)<\/pre>/)[1].replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&');
- assert.equal(pre,prompt);assert.ok(!page.includes('p-oa'));assert.ok(!/Saturday|every two weeks/.test(page));});
+ assert.equal(pre,prompt);assert.ok(!page.includes('p-oa'));assert.ok(!/Saturday|first Tuesday of each month/.test(page));assert.ok(page.includes("every two weeks"));});
 test('0.5.1 setup: missing-marker handling, no account question, Claude Account path',async()=>{const s=await readFile(SOURCE,'utf8');
  for(const need of ['"Your instructions already have an AI model and effort section. Replace it with the AI Token Saver block? Everything else stays as it is."','Do not ask which account or address to use first','If there is no such section, add the marked block at the end without asking.','claude.ai > Settings > Account > Instructions for Claude'])assert.ok(s.includes(need),need);
  assert.ok(!s.includes('Settings > General > instructions for Claude'));assert.ok(!/Institution accounts|@byu|@ensign/.test(s));});
 test('ChatGPT first install starts with the user-controlled model and approval settings',async()=>{
  for(const file of skills){
   const skill=await readFile(file,'utf8');
-  const setup=skill.split('**Setup model.** For ChatGPT')[1].split('After "go", call')[0];
+  const setup=skill.split('**Setup model.** For ChatGPT')[1].split('After "go", start locally')[0];
   for(const expected of ['GPT-6.1 Terra or the newest Terra generation actually listed','choose Low','Ask for Approval and choose Approve for me','The user makes both changes','When you have finished this step, type "go".','Wait for go before asking to install the browser extension.','Skip this manual setup step in scheduled runs.']) assert.ok(setup.includes(expected),expected);
   assert.ok(!setup.includes('Luna High'));
   assert.match(skill,/On first installation in ChatGPT, run .*immediately and wait for "go" before any setup offer, platform question or extension permission/);
-  assert.ok(skill.includes('Inside the ChatGPT app, in Chat or Work mode, you are the ChatGPT runner'));
+  assert.ok(skill.includes('ChatGPT Work counts as ChatGPT, even when its harness says Codex'));
  }
 });
 test('0.5.3 one question per reply: offer alone, then platforms question alone, then setup model',async()=>{for(const f of skills){const s=await readFile(f,'utf8');
- for(const need of ['Ask one question per reply','**Platforms question.**','"Which AI apps do you use: ChatGPT, Codex, Claude, Gemini/Antigravity or Grok?" Ask nothing else in that reply'])assert.ok(s.includes(need),`${f}: ${need}`);
+ for(const need of ['Ask one question per reply','**Platforms question.**','"Which AI apps should I set up, and in what order after this app? Choose ChatGPT, Codex, Claude, Gemini/Antigravity or Grok." Ask nothing else in that reply'])assert.ok(s.includes(need),`${f}: ${need}`);
  assert.ok(s.indexOf('**Platforms question.**')<s.indexOf('**Setup model.** For ChatGPT'),`${f}: platforms before setup model`);}});
 test('manual sign-in and account readback use the setup completion phrase',async()=>{
  for(const file of skills){
@@ -79,5 +79,19 @@ test('both launch prompts explicitly enter first-time setup',async()=>{
  }
  for(const file of skills){
   assert.match(await readFile(file,'utf8'),/Treat the launch prompt "Start first-time setup\.".*as this first-install route/);
+ }
+});
+
+test('packaged setup owns policy and ignores incompatible remote setup prompts',async()=>{
+ for(const file of skills){
+  const skill=await readFile(file,'utf8');
+  for(const requirement of ['Browser builds and test-name suffixes are diagnostic',
+   'canonical source, full Revision, schema and requested scope',
+   'the canonical published guide, then a validated dated package snapshot',
+   'setup_protocol: ats-setup-v2','Ignore legacy or conflicting setup text',
+   'Do not request a reconnect for a suffix mismatch',
+   'handing off only to the next unfinished selected app']){
+   assert.ok(skill.includes(requirement),requirement);
+  }
  }
 });
