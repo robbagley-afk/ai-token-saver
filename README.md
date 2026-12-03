@@ -56,7 +56,7 @@ Restart or start a new chat to load installed skills and tools. These commands a
 
 ChatGPT supports **Plugins → Add custom MCP server → No authentication → Create as a plugin** for the deployed HTTPS endpoint shown on the service homepage. A direct MCP connection adds the three tools; the complete package also adds the guidance skill. Edu workspace access depends on administrator policy. A GitHub release does not imply inclusion in OpenAI's public plugin directory.
 
-Invoke AI Token Saver and describe your task and the platforms you use. Ask which model and effort fit it. After the first recommendation, the skill offers to update your instructions in the in-app browser, then to add one monthly refresh task. Each step is opt-in. The plugin cannot switch your model, save ChatGPT settings, or guarantee activation on every prompt.
+Invoke AI Token Saver and describe your task and the platforms you use. Ask which model and effort fit it. First setup offers the official ChatGPT extension in Edge, with Chrome as the fallback when Edge is unavailable. With permission, use the signed-in profile to save and read back web Custom Instructions, then set up one refresh every two weeks. Account writes require a supported browser session.
 
 ## Updates and the refresh task
 
@@ -66,7 +66,7 @@ Setup is optional and runs from one prompt. The skill asks which platforms the u
 
 Per platform the prompt installs one instruction block between `model-guidance` markers (a stable pointer plus a dated snapshot with its Revision) and one scheduled task, "AI Token Saver guidance refresh", every two weeks, Tuesday at 1:00 PM local time, so the user can be present. Each run reads the live guide and checks that its Revision matches the proposed snapshot. It keeps the previous verified block if that check fails. After confirming a match, it replaces only the marked block and reads it back. A scheduled run edits account settings only in an interactive session where the user signs in.
 
-Before creating the task the prompt lists existing scheduled tasks and keeps only one consumer task active per platform. Redundant guidance-refresh tasks are paused after the user confirms, never deleted. Tasks that research or publish a guide are never touched. If the scheduler has no monthly-weekday option, the task runs every Tuesday and exits unless the date is the 1st through the 7th. If no durable scheduler exists, the prompt says no task was created.
+Before creating the task the prompt lists existing scheduled tasks and keeps only one consumer task active per platform. Redundant guidance-refresh tasks are paused after the user confirms, never deleted. Tasks that research or publish a guide are never touched. If the scheduler only supports weekly recurrence, the task runs on Tuesdays and skips alternate calendar weeks using its saved anchor. If no durable scheduler exists, the prompt says no task was created.
 
 The [Model Value Map](https://robbagley-afk.github.io/model-value-map/) supplies task picks and a Revision. [ParetoNet](https://paretonet.dev/) is a live comparison dashboard for model and effort settings. Its Artificial Analysis data describes API benchmarks. A position on its frontier alone cannot establish task fit or access on a specific plan.
 
