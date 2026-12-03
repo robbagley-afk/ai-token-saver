@@ -24,6 +24,9 @@ test('service fills the baseline from the live Revision',async()=>{
 
 test('ChatGPT setup uses the approved Edge extension first and reuses it for refresh',()=>{
  const {prompt}=buildSetupPrompt({platforms:['chatgpt'],revision:'r9'});
+ const firstStep='GPT-6.1 Terra or the newest Terra shown, at Low (Light in Work), then Ask for Approval > Approve for me where offered.';
+ const consent='Then ask permission before installing the official ChatGPT browser extension.';
+ assert.ok(prompt.includes(firstStep+' When you have finished this step, type "go". '+consent));
  for(const text of ['ask permission before installing','Prefer installed Edge','On Mac without Edge','download Edge from Microsoft','installed Chrome only when Edge is unavailable','sign in themselves','chatgpt.com Settings > Personalization > Custom Instructions','same approved extension profile','pending update','If unchanged, exit']) assert.ok(prompt.includes(text),text);
  assert.ok(!buildSetupPrompt({platforms:['claude'],revision:'r9'}).prompt.includes('download Edge from Microsoft'));
 });

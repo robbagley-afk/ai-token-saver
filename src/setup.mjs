@@ -37,7 +37,7 @@ Show each step's lesson once.
 ${lesson('model')}
 
 Step 1. Instructions for your own platform.
-${order.includes('chatgpt')?'ChatGPT first setup: ask permission before installing the official ChatGPT browser extension. Prefer installed Edge. On Mac without Edge, ask permission to download Edge from Microsoft before installing the extension. Ask to use installed Chrome only when Edge is unavailable. Reuse a connected extension. Guide the user to sign in themselves and verify the intended account. From the same browser profile use the extension to open chatgpt.com Settings > Personalization > Custom Instructions.':''}
+${order.includes('chatgpt')?'ChatGPT first setup: ask the user to choose GPT-6.1 Terra or the newest Terra shown, at Low (Light in Work), then Ask for Approval > Approve for me where offered. When you have finished this step, type "go". Then ask permission before installing the official ChatGPT browser extension. Prefer installed Edge. On Mac without Edge, ask permission to download Edge from Microsoft before installing the extension. Ask to use installed Chrome only when Edge is unavailable. Reuse a connected extension. Guide the user to sign in themselves and verify the intended account. From the same browser profile use the extension to open chatgpt.com Settings > Personalization > Custom Instructions.':''}
 ${lesson('instructions')}
 ${lesson('context')}
 Call get_instruction_block twice for your platform, mode bootstrap and mode snapshot. The block is the bootstrap text, a blank line, then the snapshot text, wrapped in these exact markers. The bootstrap ends with a one task per chat rule. As you write it, show me its "Why:" line in plain words.
@@ -45,7 +45,7 @@ Call get_instruction_block twice for your platform, mode bootstrap and mode snap
 <!-- model-guidance:end -->
 Where it goes:
 ${order.map(p=>`- ${NAMES[p]}: ${SURFACES[p]}`).join('\n')}
-For files: verify path, back up, update only the marked block, then verify the diff and readback. Stop if markers are malformed or another owner controls the file. For accounts: confirm identity, preserve other text, verify the field fits, save and reload. Never type, request or store passwords, codes or tokens. Give a paste-ready block if access fails.
+For files: verify path, back up, update only the marked block, then verify the diff and readback. Stop if markers are malformed or another owner controls the file. For accounts: verify identity, preserve other text, save and reload. For manual steps give numbered, novice-friendly directions and say: When you have finished this step, type "go". Never type, request or store passwords, codes or tokens. Give a paste-ready block if access fails.
 
 Step 2. Scheduled task for your own platform.
 ${lesson('scheduled')}
