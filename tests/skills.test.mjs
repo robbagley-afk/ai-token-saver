@@ -37,7 +37,7 @@ test('ChatGPT first install starts with the user-controlled model and approval s
   const setup=skill.split('**Setup model.** For ChatGPT')[1].split('After "go", start locally')[0];
   for(const expected of ['GPT-6.1 Terra or the newest Terra generation actually listed','choose Low','Ask for Approval and choose Approve for me','The user makes both changes','When you have finished this step, type "go".','Wait for go before asking to install the browser extension.','Skip this manual setup step in scheduled runs.']) assert.ok(setup.includes(expected),expected);
   assert.ok(!setup.includes('Luna High'));
-  assert.match(skill,/On first installation in ChatGPT, run .*immediately and wait for "go" before any setup offer, platform question or extension permission/);
+  assert.ok(skill.includes("On this route skip the generic setup offer and begin with **Setup model.** before asking for extension permission."));
   assert.ok(skill.includes('ChatGPT Work counts as ChatGPT, even when its harness says Codex'));
  }
 });
@@ -78,7 +78,10 @@ test('both launch prompts explicitly enter first-time setup',async()=>{
   assert.equal(manifest.extensions['com.openai'].interface.defaultPrompt,'Start first-time setup.');
  }
  for(const file of skills){
-  assert.match(await readFile(file,'utf8'),/Treat the launch prompt "Start first-time setup\.".*as this first-install route/);
+  const skill=await readFile(file,'utf8');
+  assert.match(skill,/launch prompt "Start first-time setup\.".*explicitly start setup on any supported host/);
+  assert.ok(skill.includes('In standalone Codex, Claude or another supported host, stay on that host'));
+  assert.ok(skill.includes('Ask for required consent before installing, writing instructions or scheduling.'));
  }
 });
 
