@@ -33,10 +33,11 @@ Guidance server (read-only, no authentication): https://ai-token-saver.vercel.ap
 
 Run this in ${NAMES[runner]}${many?', the preferred runner. Another listed app must finish its own platform and use the step 4 handoff':''}. If you are not a listed app, say so and stop.
 
-Show each step's lesson once, word for word, in its own short message.
+Show each step's lesson once.
 ${lesson('model')}
 
 Step 1. Instructions for your own platform.
+${order.includes('chatgpt')?'ChatGPT first setup: ask permission before installing the official ChatGPT browser extension. Prefer installed Edge. On Mac without Edge, ask permission to download Edge from Microsoft before installing the extension. Ask to use installed Chrome only when Edge is unavailable. Reuse a connected extension. Guide the user to sign in themselves and verify the intended account. From the same browser profile use the extension to open chatgpt.com Settings > Personalization > Custom Instructions.':''}
 ${lesson('instructions')}
 ${lesson('context')}
 Call get_instruction_block twice for your platform, mode bootstrap and mode snapshot. The block is the bootstrap text, a blank line, then the snapshot text, wrapped in these exact markers. The bootstrap ends with a one task per chat rule. As you write it, show me its "Why:" line in plain words.
@@ -44,18 +45,18 @@ Call get_instruction_block twice for your platform, mode bootstrap and mode snap
 <!-- model-guidance:end -->
 Where it goes:
 ${order.map(p=>`- ${NAMES[p]}: ${SURFACES[p]}`).join('\n')}
-For a file: confirm the real path, back it up, replace only the one marked section or add it at the end, keep every other byte, show the diff, read it back. Stop on duplicated or malformed markers. If a sync tool or an organization owns the file, give me the text and change nothing. For an account setting: open the settings page in the in-app browser and ask me to sign in to my own account there. Never type, request or store passwords, codes or tokens. Confirm the signed-in account on the page, replace only the marked block, and read it back. If needed, fit a compact block with Revision, benchmark routing and safeguards. Preserve my other text. Verify the field fits before saving. With no in-app browser, give me the text and the menu path, and mark it done only after I confirm I saved it.
+For files: verify path, back up, update only the marked block, then verify the diff and readback. Stop if markers are malformed or another owner controls the file. For accounts: confirm identity, preserve other text, verify the field fits, save and reload. Never type, request or store passwords, codes or tokens. Give a paste-ready block if access fails.
 
 Step 2. Scheduled task for your own platform.
 ${lesson('scheduled')}
 At first setup, ask once to save instructions and set up one refresh. After verified save, continue to the approved task.
 List this platform's existing scheduled tasks first. Sort them into: consumer tasks that check or refresh model guidance in instructions, publisher tasks that research or publish a guide, and unrelated tasks. Never change publisher or unrelated tasks. Show me the consumer tasks. Keep only one active: reuse the best match, and pause the other consumer tasks after one yes from me. Pause, do not delete.
 The one task: name "${TASK_NAME}", every two weeks, Tuesday at 1:00 PM in my local timezone. Use an anchored two-week recurrence. If only weekly is supported, use Tuesday at 1:00 PM and store the first scheduled Tuesday as the anchor in the prompt. Before fetching, exit on alternate weeks by taking whole calendar weeks since that anchor modulo two. Reuse an existing matching consumer task. A scheduler that lives only in this chat or expires within days does not count: say so and give me the task prompt.
-Task prompt: "${TASK_NAME} for PLATFORM. Read the verified installed Revision. Call get_guidance for PLATFORM, sending only the platform and the known Revision and platform when available. If unchanged, exit before any write or notification. On a changed Revision get the bootstrap and snapshot from get_instruction_block. Verify the snapshot Revision matches get_guidance. Keep the last verified block if either call fails or Revisions differ. For each approved instructions target, back up files first or use the in-app browser for accounts and ask for sign-in if needed. Replace only the marked block and read it back. Report the old and new Revisions or no change. Never switch models, change other tasks, or research or publish a guide."
+Task prompt: "${TASK_NAME} for PLATFORM. Read the verified installed Revision. Call get_guidance for PLATFORM, sending only the platform and the known Revision and platform when available. If unchanged, exit before any write or notification. On a changed Revision get the bootstrap and snapshot from get_instruction_block. Verify the snapshot Revision matches get_guidance. Keep the last verified block if either call fails or Revisions differ. Use the same approved extension profile for ChatGPT. If unavailable, leave a pending update for the next signed-in extension session. Back up files, write only the marked block, verify readback, and report revisions. Do not change models or other tasks."
 Replace PLATFORM before saving. Read the saved task back: name, schedule, timezone, status.
 ${many?`
 Step 3. The other platforms, from here.
-For each remaining platform, do steps 1 and 2 from this app only where you can make the change and read it back on this computer: files through a shell or a desktop-control tool, schedulers only through that platform's own documented files or commands. Use a signed-in browser for account settings only if I approve that session. Do not guess another vendor's scheduler format.
+Repeat steps 1 and 2 only through supported, approved platform controls that you can read back.
 
 Step 4. Hand off what is left.
 For unfinished platforms, hand off to the next app. Copy this prompt, update "Platforms to set up" to Platforms still to do and "Done so far", and keep the Baseline Revision. Tell me where to paste it. When all are verified, report completion.

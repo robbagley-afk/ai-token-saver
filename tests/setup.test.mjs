@@ -9,7 +9,7 @@ test('runner is the selected platform most able to change the others, and order 
 });
 test('prompt carries schedule, single-task rule, markers, baseline and the cascade handoff',()=>{
  const {prompt}=buildSetupPrompt({platforms:['codex','claude','codex'],revision:'r9'});
- for(const s of ['Platforms to set up: Claude, Codex','Done so far: none','Baseline Revision: r9','Verify the snapshot Revision matches get_guidance','Keep the last verified block','every two weeks','1:00 PM','in-app browser','sign in to my own account','Never type, request or store passwords','edits account settings only in an interactive session','only one','<!-- model-guidance:start -->','<!-- model-guidance:end -->','handoff','AI Token Saver guidance refresh','https://ai-token-saver.vercel.app/mcp'])assert.ok(prompt.includes(s),s);
+ for(const s of ['Platforms to set up: Claude, Codex','Done so far: none','Baseline Revision: r9','Verify the snapshot Revision matches get_guidance','Keep the last verified block','every two weeks','1:00 PM','verify the diff and readback','Never type, request or store passwords','edits account settings only in an interactive session','only one','<!-- model-guidance:start -->','<!-- model-guidance:end -->','handoff','AI Token Saver guidance refresh','https://ai-token-saver.vercel.app/mcp'])assert.ok(prompt.includes(s),s);
  assert.ok(!/LM Studio|Gemma|Coding Helper|localhost/i.test(prompt));assert.ok(prompt.length<8000);
 });
 test('a single platform gets no cascade and invalid input is rejected',()=>{
@@ -20,4 +20,10 @@ test('a single platform gets no cascade and invalid input is rejected',()=>{
 test('service fills the baseline from the live Revision',async()=>{
  const s=createGuidanceService({sources:['https://example.org'],fetch:async()=>new Response(JSON.stringify({updated:'2026-10-13',revision:'live-r3',rule:'x',platforms:{codex:[{task:'t',pick:'p'}]}}))});
  const r=await s.setupPrompt(['chatgpt','codex']);assert.equal(r.revision,'live-r3');assert.equal(r.runner,'codex');assert.ok(r.prompt.includes('Baseline Revision: live-r3'));
+});
+
+test('ChatGPT setup uses the approved Edge extension first and reuses it for refresh',()=>{
+ const {prompt}=buildSetupPrompt({platforms:['chatgpt'],revision:'r9'});
+ for(const text of ['ask permission before installing','Prefer installed Edge','On Mac without Edge','download Edge from Microsoft','installed Chrome only when Edge is unavailable','sign in themselves','chatgpt.com Settings > Personalization > Custom Instructions','same approved extension profile','pending update','If unchanged, exit']) assert.ok(prompt.includes(text),text);
+ assert.ok(!buildSetupPrompt({platforms:['claude'],revision:'r9'}).prompt.includes('download Edge from Microsoft'));
 });

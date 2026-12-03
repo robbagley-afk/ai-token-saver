@@ -8,7 +8,7 @@ A portable model guidance plugin with a live public guide. It gives one exact mo
 
 - **ChatGPT alone, or ChatGPT with Codex:** it stays within OpenAI, with no platform comparison, the same as the former ChatGPT and Codex edition.
 - **More than one vendor:** it compares the per-task cost of each platform's pick. At the start of a project it suggests another platform only when that pick costs at most half as much at a score no more than 5 points lower. For a long project with phases that match different task types, it can propose a phase plan with a handoff count. Mid-project it suggests a switch only at a third of the cost or less. Every suggestion ends with "Or stay on <current platform>: …".
-- Setup offers the in-app browser and edits each platform's own instructions after the user signs in. The refresh task runs every two weeks, Tuesday at 1:00 PM local time.
+- ChatGPT setup uses the official ChatGPT extension in Edge first and Chrome as the approved fallback. The user signs in before editing web Custom Instructions. The refresh task runs every two weeks, Tuesday at 1:00 PM local time.
 
 `get_guidance` accepts `chatgpt`, `codex`, `claude`, `antigravity`, `grok` or `all`. Local-model rows and the cross-vendor best-value table are never returned.
 
