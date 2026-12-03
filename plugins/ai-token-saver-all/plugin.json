@@ -16,7 +16,7 @@
         "category": "Productivity",
         "logo": "./assets/icon.svg",
         "composerIcon": "./assets/icon.svg",
-        "defaultPrompt": "Recommend a model and effort for my task on this platform using current guidance."
+        "defaultPrompt": "Start first-time setup."
       }
     }
   }

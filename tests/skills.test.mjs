@@ -71,3 +71,13 @@ test('the bootstrap and active skill make task reliability the starting requirem
  assert.ok(skill.includes('same task benchmark, version and scale'));
  assert.ok(skill.includes('five benchmark points per doubling of benchmark cost as a soft default'));
 });
+
+test('both launch prompts explicitly enter first-time setup',async()=>{
+ for(const edition of ['ai-token-saver-all','ai-token-saver']){
+  const manifest=JSON.parse(await readFile(`plugins/${edition}/plugin.json`,'utf8'));
+  assert.equal(manifest.extensions['com.openai'].interface.defaultPrompt,'Start first-time setup.');
+ }
+ for(const file of skills){
+  assert.match(await readFile(file,'utf8'),/Treat the launch prompt "Start first-time setup\.".*as this first-install route/);
+ }
+});
