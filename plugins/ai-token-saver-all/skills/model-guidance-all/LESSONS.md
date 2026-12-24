@@ -30,7 +30,7 @@ Source: https://code.claude.com/docs/en/costs
 
 Step: scheduled
 
-A scheduled task is a saved prompt that runs on a timer in the same app. The refresh task here runs once a month and changes only the marked guidance block. Keep one refresh task per platform so you never pay for duplicate runs.
+A scheduled task is a saved prompt that runs on a timer in the same app. The refresh task here runs every two weeks and changes only the marked guidance block. Keep one refresh task per platform so you never pay for duplicate runs.
 
 Source: https://github.com/robbagley-afk/ai-token-saver
 

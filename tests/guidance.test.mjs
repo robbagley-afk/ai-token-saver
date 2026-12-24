@@ -100,3 +100,98 @@ test('per-task benchmark metadata reaches the tool and instruction snapshot', as
  assert.match(snapshot.text,/AutomationBench-AA \(version unreported\); proxy for browser use/);
  assert.equal((await service.getGuidance('chatgpt',undefined,'r1','codex')).unchanged,true);
 });
+
+test('antigravity family text survives single-vendor, all-platform and cache refresh while excluding private/unrelated data', async()=>{
+ const rev1Rows=[
+  {task:'Small, clear coding fixes',pick:'Gemini 4 Argon high (fictional baseline v1)'},
+  {task:'Agentic coding',pick:'Gemini 4 Argon high (fictional baseline v1)'}
+ ];
+ const rev2Rows=[
+  {task:'Small, clear coding fixes',pick:'Gemini Helium high (fictional sample)',upgrade:'Compare with Gemini 4 Neon medium only after a failed check.'},
+  {task:'Agentic coding',pick:'Gemini 4 Neon high (fictional sample)',upgrade:'Fictional baseline comparison shows Gemini 4 Neon medium below high.'},
+  {task:'Research and reasoning',pick:'Gemini 4 Carbon high (fictional sample). Historical Argon high API redirects to Carbon at Carbon rates.'}
+ ];
+ const makeRev=(revision,antigravityRows)=>({
+  updated:'2026-12-19',
+  revision,
+  rule:'Choose the cheapest suitable setting.',
+  source:'https://example.org/fictional-guide.json',
+  terra_guidance:{heading:'When to use Example Terra',intro:'OpenAI-only note.',items:['Example item.'],source:'https://example.org/terra'},
+  best_value:[{best:'PRIVATE BEST VALUE'}],
+  platforms:{
+   codex:[{task:'Mechanical text work',pick:'Example OpenAI Small low',internal_note:'PRIVATE OPENAI NOTE'}],
+   claude:[{task:'Mechanical text work',pick:'Example Claude Small low',internal_note:'PRIVATE CLAUDE NOTE'}],
+   antigravity:antigravityRows.map(r=>({...r,internal_note:'PRIVATE ANTIGRAVITY NOTE'})),
+   local:[{task:'Mechanical text work',pick:'PRIVATE LOCAL MODEL'}],
+   internal:[{task:'Mechanical text work',pick:'PRIVATE INTERNAL VENDOR'}]
+  }
+ });
+ let clock=0,fetches=0;
+ const revs=[makeRev('rev-antigravity-1',rev1Rows),makeRev('rev-antigravity-2',rev2Rows)];
+ const s=createGuidanceService({
+  now:()=>clock,
+  sources:['https://example.org/fictional-guide.json'],
+  fetch:async()=>response(revs[Math.min(fetches++,revs.length-1)])
+ });
+
+ const initial=await s.getGuidance('antigravity');
+ assert.equal(fetches,1);
+ assert.equal(initial.revision,'rev-antigravity-1');
+ assert.deepEqual(initial.bullets,rev1Rows);
+
+ clock=899999;
+ const stillCached=await s.getGuidance('antigravity');
+ assert.equal(fetches,1);
+ assert.equal(stillCached.revision,'rev-antigravity-1');
+ assert.deepEqual(stillCached.bullets,rev1Rows);
+
+ clock=900000;
+ assert.deepEqual(await s.compareRevision('rev-antigravity-1'),{current:'rev-antigravity-2',changed:true});
+ assert.equal(fetches,2);
+
+ const ag=await s.getGuidance('antigravity');
+ assert.equal(ag.revision,'rev-antigravity-2');
+ assert.equal(ag.platform,'antigravity');
+ assert.equal(ag.best_value,null);
+ assert.equal(ag.terra_guidance,undefined);
+ assert.deepEqual(ag.bullets,rev2Rows);
+ assert.equal(ag.bullets[0].pick,'Gemini Helium high (fictional sample)');
+ assert.equal(ag.bullets[1].pick,'Gemini 4 Neon high (fictional sample)');
+ assert.ok(ag.bullets[0].upgrade.includes('Gemini 4 Neon medium'));
+ assert.ok(ag.bullets[1].upgrade.includes('Gemini 4 Neon medium'));
+ assert.ok(ag.bullets[2].pick.includes('Historical Argon high API redirects to Carbon at Carbon rates.'));
+ const agJson=JSON.stringify(ag);
+ assert.ok(!/PRIVATE|OpenAI|Claude|Terra|internal_note/.test(agJson));
+
+ const filtered=await s.getGuidance('antigravity','Small, clear coding fixes');
+ assert.deepEqual(filtered.bullets,[rev2Rows[0]]);
+
+ const staleCaller=await s.getGuidance('antigravity',undefined,'rev-antigravity-1','antigravity');
+ assert.equal(staleCaller.revision,'rev-antigravity-2');
+ assert.deepEqual(staleCaller.bullets,rev2Rows);
+ assert.deepEqual(await s.getGuidance('antigravity',undefined,'rev-antigravity-2','codex'),{...ag});
+ assert.deepEqual(await s.getGuidance('antigravity',undefined,'rev-antigravity-2','antigravity'),{revision:'rev-antigravity-2',platform:'antigravity',unchanged:true});
+
+ const all=await s.getGuidance('all');
+ assert.equal(all.revision,'rev-antigravity-2');
+ assert.equal(all.platform,'all');
+ assert.deepEqual(Object.keys(all.platforms).sort(),['antigravity','claude','codex']);
+ assert.deepEqual(all.platforms.antigravity,rev2Rows);
+ assert.ok(!('bullets' in all));
+ assert.ok(!('best_value' in all));
+ const allJson=JSON.stringify(all);
+ assert.ok(!/PRIVATE|internal_note/.test(allJson));
+ assert.ok(!/Helium|Neon|Carbon|Argon/.test(JSON.stringify(all.platforms.codex)));
+ assert.ok(!/Helium|Neon|Carbon|Argon/.test(JSON.stringify(all.platforms.claude)));
+
+ const snap=await s.instructionBlock('antigravity','snapshot');
+ assert.equal(snap.revision,'rev-antigravity-2');
+ assert.ok(snap.text.includes('Gemini Helium high (fictional sample)'));
+ assert.ok(snap.text.includes('Gemini 4 Neon high (fictional sample)'));
+ assert.ok(snap.text.includes('Gemini 4 Neon medium'));
+ assert.ok(snap.text.includes('Historical Argon high API redirects to Carbon at Carbon rates.'));
+ assert.ok(!/PRIVATE|OpenAI|Claude|Terra/.test(snap.text));
+
+ await assert.rejects(s.getGuidance('local'),/Unsupported platform/);
+ await assert.rejects(s.getGuidance('internal'),/Unsupported platform/);
+});
