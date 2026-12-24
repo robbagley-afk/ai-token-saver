@@ -12,7 +12,17 @@ test('real MCP client initializes, lists all three tools, calls them, rejects us
   const block=await client.callTool({name:'get_instruction_block',arguments:{platform:'codex'}});assert.ok(block.structuredContent.text.includes('AI Token Saver'));
   const diff=await client.callTool({name:'compare_revision',arguments:{installed_revision:'integration-r1'}});assert.equal(diff.structuredContent.changed,false);
   const other=await client.callTool({name:'get_guidance',arguments:{platform:'claude'}});assert.equal(other.structuredContent.bullets[0].pick,'Example Claude Small low');const every=await client.callTool({name:'get_guidance',arguments:{platform:'all'}});assert.deepEqual(Object.keys(every.structuredContent.platforms).sort(),['claude','codex']);
-  const setup=await client.callTool({name:'get_setup_prompt',arguments:{platforms:['chatgpt','claude']}});assert.equal(setup.structuredContent.runner,'claude');assert.ok(setup.structuredContent.prompt.includes('Baseline Revision: integration-r1'));const badSetup=await client.callTool({name:'get_setup_prompt',arguments:{platforms:['local']}});assert.equal(badSetup.isError,true);
+  for(const current_platform of ['chatgpt','codex','claude']){
+   const platforms=['chatgpt','codex','claude'];
+   const setup=await client.callTool({name:'get_setup_prompt',arguments:{platforms,current_platform}});
+   assert.equal(setup.structuredContent.runner,current_platform);
+   assert.equal(setup.structuredContent.setup_protocol,'ats-setup-v2');
+   assert.deepEqual(setup.structuredContent.order,[current_platform,...platforms.filter(p=>p!==current_platform)]);
+   assert.ok(setup.structuredContent.prompt.includes('Baseline Revision: integration-r1'));
+   assert.match(setup.structuredContent.schedule,/Every two weeks/);
+  }
+  const badSetup=await client.callTool({name:'get_setup_prompt',arguments:{platforms:['local']}});
+  assert.equal(badSetup.isError,true);
   const invalid=await client.callTool({name:'get_guidance',arguments:{platform:'local'}});assert.equal(invalid.isError,true);
   const extra=await client.callTool({name:'get_guidance',arguments:{platform:'codex',prompt:'Never transmit this'}});assert.equal(extra.isError,true);
   const response=await fetch(`http://127.0.0.1:${http.address().port}/mcp`,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify({padding:'x'.repeat(9000)})});assert.equal(response.status,413);

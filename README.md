@@ -8,7 +8,7 @@ A portable model guidance plugin with a live public guide. It gives one exact mo
 
 - **ChatGPT alone, or ChatGPT with Codex:** it stays within OpenAI, with no platform comparison, the same as the former ChatGPT and Codex edition.
 - **More than one vendor:** it compares the per-task cost of each platform's pick. At the start of a project it suggests another platform only when that pick costs at most half as much at a score no more than 5 points lower. For a long project with phases that match different task types, it can propose a phase plan with a handoff count. Mid-project it suggests a switch only at a third of the cost or less. Every suggestion ends with "Or stay on <current platform>: …".
-- Setup offers the in-app browser and edits each platform's own instructions after the user signs in. The refresh task runs at 1:00 PM local time on the first Tuesday of each month.
+- ChatGPT setup uses the official ChatGPT extension in Edge first and Chrome as the approved fallback. The user signs in before editing web Custom Instructions. The refresh task runs every two weeks, Tuesday at 1:00 PM local time.
 
 `get_guidance` accepts `chatgpt`, `codex`, `claude`, `antigravity`, `grok` or `all`. Local-model rows and the cross-vendor best-value table are never returned.
 
@@ -56,17 +56,17 @@ Restart or start a new chat to load installed skills and tools. These commands a
 
 ChatGPT supports **Plugins → Add custom MCP server → No authentication → Create as a plugin** for the deployed HTTPS endpoint shown on the service homepage. A direct MCP connection adds the three tools; the complete package also adds the guidance skill. Edu workspace access depends on administrator policy. A GitHub release does not imply inclusion in OpenAI's public plugin directory.
 
-Invoke AI Token Saver and describe your task and the platforms you use. Ask which model and effort fit it. After the first recommendation, the skill offers to update your instructions in the in-app browser, then to add one monthly refresh task. Each step is opt-in. The plugin cannot switch your model, save ChatGPT settings, or guarantee activation on every prompt.
+Invoke AI Token Saver and describe your task and the platforms you use. Ask which model and effort fit it. First setup offers the official ChatGPT extension in Edge, with Chrome as the fallback when Edge is unavailable. With permission, use the signed-in profile to save and read back web Custom Instructions, then set up one refresh every two weeks. Account writes require a supported browser session.
 
 ## Updates and the refresh task
 
 The skill calls `get_guidance` once per chat. A caller that already holds rows for a Revision, from the chat or a saved instruction snapshot, passes `known_revision` and the platform of those rows as `known_platform`. When it matches and the held rows cover the request, the reply is only the Revision and `unchanged: true`, about 60 bytes instead of 2 to 11 KB. Validated upstream guidance is cached for at most 15 minutes per server instance, so recommendations need no reinstall and no task.
 
-Setup is optional and runs from one prompt. The skill asks which platforms the user has and calls `get_setup_prompt`. The prompt names the app to run it in: the one most able to change the others on the same computer, an agent with a shell first and chat-only apps last. That run sets up every platform it can reach and verify. For the rest it cascades: each app finishes its own platform and writes the handoff prompt for the next.
+Setup is optional. Choose which platforms to set up and their order. Setup starts on the current supported host when selected and authorized. It verifies the work it can do there and hands off only to the next unfinished selected platform. The installed skill owns setup even if the optional setup tool is unavailable.
 
-Per platform the prompt installs one instruction block between `model-guidance` markers (a stable pointer plus a dated snapshot with its Revision) and one scheduled task, "AI Token Saver guidance refresh", at 1:00 PM local time on the first Tuesday of each month, so the user can be present. Each run reads the live guide and checks that its Revision matches the proposed snapshot. It keeps the previous verified block if that check fails. After confirming a match, it replaces only the marked block and reads it back. A scheduled run edits account settings only in an interactive session where the user signs in.
+Per platform the prompt installs one instruction block between `model-guidance` markers (a stable pointer plus a dated snapshot with its Revision) and one scheduled task, "AI Token Saver guidance refresh", every two weeks, Tuesday at 1:00 PM local time, so the user can be present. Each run reads the live guide and checks that its Revision matches the proposed snapshot. It keeps the previous verified block if that check fails. After confirming a match, it replaces only the marked block and reads it back. A scheduled run edits account settings only in an interactive session where the user signs in.
 
-Before creating the task the prompt lists existing scheduled tasks and keeps only one consumer task active per platform. Other guidance-refresh tasks, including the older every-two-weeks task, are paused after the user confirms, never deleted. Tasks that research or publish a guide are never touched. If the scheduler has no monthly-weekday option, the task runs every Tuesday and exits unless the date is the 1st through the 7th. If no durable scheduler exists, the prompt says no task was created.
+Before creating the task the prompt lists existing scheduled tasks and keeps only one consumer task active per platform. Redundant guidance-refresh tasks are paused after the user confirms, never deleted. Tasks that research or publish a guide are never touched. If the scheduler only supports weekly recurrence, the task runs on Tuesdays and skips alternate calendar weeks using its saved anchor. If no durable scheduler exists, the prompt says no task was created.
 
 The [Model Value Map](https://robbagley-afk.github.io/model-value-map/) supplies task picks and a Revision. [ParetoNet](https://paretonet.dev/) is a live comparison dashboard for model and effort settings. Its Artificial Analysis data describes API benchmarks. A position on its frontier alone cannot establish task fit or access on a specific plan.
 
@@ -75,7 +75,7 @@ The [Model Value Map](https://robbagley-afk.github.io/model-value-map/) supplies
 - `get_guidance(platform, known_revision?, known_platform?)`: task picks and Revision, fetched once from the public guide. A matching `known_revision` returns only `unchanged: true` when the held rows (`known_platform`, or the requested platform when omitted) cover the request. Rows for one vendor never satisfy a request for `all`. `chatgpt` and `codex` return OpenAI picks only. `claude`, `antigravity` and `grok` return that vendor only. `all` returns every vendor under `platforms`. Select the applicable category locally.
 - `get_instruction_block(platform, mode?)`: stable bootstrap by default; dated full snapshot on request.
 - `compare_revision(installed_revision)`: optional manual revision check.
-- `get_setup_prompt(platforms)`: builds the setup prompt for the platforms named, with the app to run it in, the order and the current Revision as baseline. It changes nothing.
+- `get_setup_prompt(platforms, current_platform?)`: builds the setup prompt for the platforms named, with the app to run it in, the order and the current Revision as baseline. It changes nothing.
 
 Tool schemas reject prompt-text arguments. The application accepts no documents or credentials, stores no user state, intentionally logs no request bodies, and never calls an inference service. Hosting providers may retain request/network metadata. See the published privacy page for the full disclosure.
 
